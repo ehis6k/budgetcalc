@@ -95,19 +95,14 @@
     return '<div class="sub-item"><span>' + label + '</span><span>' + val + ' \u20ac</span></div>';
   }
 
-  // BrightPensioen takes 15% of the savings pot first (recommended tier:
-  // above the employer-match minimum, below the full retirement-gap target).
-  // The remaining 85% keeps the original 20/40/30/10 BTC/VUAA/EUNL/IS3N ratio.
+  // Savings go 100% to Degiro, split 20/40/30/10 BTC/VUAA/EUNL/IS3N.
   function savingsAlloc(s) {
-    var bright = s * 0.15;
-    var degiro = s - bright;
     return '<h4>Savings Allocation</h4>' +
-      row('BrightPensioen (15%)', bright.toFixed(2)) +
-      row('Degiro (85%)', degiro.toFixed(2)) +
-      subRow('BTC (20%)', (degiro * 0.20).toFixed(2)) +
-      subRow('VUAA (40%)', (degiro * 0.40).toFixed(2)) +
-      subRow('EUNL (30%)', (degiro * 0.30).toFixed(2)) +
-      subRow('IS3N (10%)', (degiro * 0.10).toFixed(2));
+      row('Degiro (100%)', s.toFixed(2)) +
+      subRow('BTC (20%)', (s * 0.20).toFixed(2)) +
+      subRow('VUAA (40%)', (s * 0.40).toFixed(2)) +
+      subRow('EUNL (30%)', (s * 0.30).toFixed(2)) +
+      subRow('IS3N (10%)', (s * 0.10).toFixed(2));
   }
 
   function calc() {
