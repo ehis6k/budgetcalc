@@ -126,10 +126,8 @@
       r += savingsAlloc(s);
 
     } else if (mode === 2) {
-      var t = a * 0.10, rem = a - t;
-      var needs = rem * 0.30, wants = rem * 0.20, s2 = rem * 0.50;
+      var needs = a * 0.30, wants = a * 0.20, s2 = a * 0.50;
       r += '<h4>Lump Sum Allocation</h4>' +
-        row('Tithes (10%)', t.toFixed(2)) +
         row('Needs (30%)', needs.toFixed(2), true) +
         row('Wants (20%)', wants.toFixed(2), true) +
         row('Savings (50%)', s2.toFixed(2), true) +
