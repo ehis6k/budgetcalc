@@ -91,18 +91,13 @@
     return '<div class="item"><span>' + label + '</span><span' + (hl ? ' class="hl"' : '') + '>' + val + ' \u20ac</span></div>';
   }
 
-  function subRow(label, val) {
-    return '<div class="sub-item"><span>' + label + '</span><span>' + val + ' \u20ac</span></div>';
-  }
-
-  // Savings go 100% to Degiro, split 20/40/30/10 BTC/VUAA/EUNL/IS3N.
+  // Savings split 20/40/30/10 BTC/VUAA/EUNL/IS3N on Degiro.
   function savingsAlloc(s) {
     return '<h4>Savings Allocation</h4>' +
-      row('Degiro (100%)', s.toFixed(2)) +
-      subRow('BTC (20%)', (s * 0.20).toFixed(2)) +
-      subRow('VUAA (40%)', (s * 0.40).toFixed(2)) +
-      subRow('EUNL (30%)', (s * 0.30).toFixed(2)) +
-      subRow('IS3N (10%)', (s * 0.10).toFixed(2));
+      row('BTC (20%)', (s * 0.20).toFixed(2)) +
+      row('VUAA (40%)', (s * 0.40).toFixed(2)) +
+      row('EUNL (30%)', (s * 0.30).toFixed(2)) +
+      row('IS3N (10%)', (s * 0.10).toFixed(2));
   }
 
   function calc() {
@@ -126,16 +121,20 @@
       r += savingsAlloc(s);
 
     } else if (mode === 2) {
-      var needs = a * 0.30, wants = a * 0.20, s2 = a * 0.50;
+      var needs = a * 0.30, wants = a * 0.20;
+      var s2 = emFull ? a * 0.50 : a * 0.40;
+      var em = emFull ? 0 : a * 0.10;
       r += '<h4>Lump Sum Allocation</h4>' +
         row('Needs (30%)', needs.toFixed(2), true) +
         row('Wants (20%)', wants.toFixed(2), true) +
-        row('Savings (50%)', s2.toFixed(2), true) +
-        savingsAlloc(s2) +
-        '<h4 style="margin-top:12px">Emergency Fund</h4>' +
-        (emFull
-          ? '<div class="note">Emergency fund full \u2713</div>'
-          : '<div class="note">Still building \u2014 goal ~\u20ac6,000</div>');
+        row('Savings (' + (emFull ? '50' : '40') + '%)', s2.toFixed(2), true);
+      if (!emFull) {
+        r += row('Emergency Fund (10%)', em.toFixed(2), true) +
+          '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
+      } else {
+        r += '<div class="note">Emergency fund full \u2014 extra 10% redirected to savings</div>';
+      }
+      r += savingsAlloc(s2);
 
     } else if (mode === 4) {
       r += savingsAlloc(a);
