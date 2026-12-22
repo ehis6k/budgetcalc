@@ -106,33 +106,33 @@
     var r = '';
 
     if (mode === 1) {
-      var s = emFull ? a * 0.20 : a * 0.10;
-      var em = emFull ? 0 : a * 0.10;
+      var s = emFull ? a * 0.20 : a * 0.15;
+      var em = emFull ? 0 : a * 0.05;
       r += '<h4>Income Allocation</h4>' +
         row('Needs (50%)', (a * 0.50).toFixed(2), true) +
         row('Wants (30%)', (a * 0.30).toFixed(2), true) +
-        row('Savings (' + (emFull ? '20' : '10') + '%)', s.toFixed(2), true);
+        row('Savings (' + (emFull ? '20' : '15') + '%)', s.toFixed(2), true);
       if (!emFull) {
-        r += row('Emergency Fund (10%)', em.toFixed(2), true) +
+        r += row('Emergency Fund (5%)', em.toFixed(2), true) +
           '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
       } else {
-        r += '<div class="note">Emergency fund full \u2014 extra 10% redirected to savings</div>';
+        r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
       }
       r += savingsAlloc(s);
 
     } else if (mode === 2) {
       var needs = a * 0.30, wants = a * 0.20;
-      var s2 = emFull ? a * 0.50 : a * 0.40;
-      var em = emFull ? 0 : a * 0.10;
+      var s2 = emFull ? a * 0.50 : a * 0.45;
+      var em = emFull ? 0 : a * 0.05;
       r += '<h4>Lump Sum Allocation</h4>' +
         row('Needs (30%)', needs.toFixed(2), true) +
         row('Wants (20%)', wants.toFixed(2), true) +
-        row('Savings (' + (emFull ? '50' : '40') + '%)', s2.toFixed(2), true);
+        row('Savings (' + (emFull ? '50' : '45') + '%)', s2.toFixed(2), true);
       if (!emFull) {
-        r += row('Emergency Fund (10%)', em.toFixed(2), true) +
+        r += row('Emergency Fund (5%)', em.toFixed(2), true) +
           '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
       } else {
-        r += '<div class="note">Emergency fund full \u2014 extra 10% redirected to savings</div>';
+        r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
       }
       r += savingsAlloc(s2);
 
