@@ -40,7 +40,7 @@
 
   <div id="s-input" style="display: none;">
     <div class="input-row">
-      <input type="number" id="amt" min="0" step="0.01" placeholder="Enter amount (€)">
+      <input type="number" id="amt" min="0" step="0.01" placeholder="Enter amount (€)" onkeydown="if (event.key === 'Enter') calc()">
     </div>
     <button class="btn" onclick="calc()">Calculate</button>
     <button class="btn back" onclick="backFromInput()">Back</button>
@@ -91,50 +91,62 @@
     return '<div class="item"><span>' + label + '</span><span' + (hl ? ' class="hl"' : '') + '>' + val + ' \u20ac</span></div>';
   }
 
+  // Split whole cents by percentages; leftover cents go to the largest
+  // remainders, so the parts always add up to the total.
+  function split(cents, pcts) {
+    var parts = pcts.map(function (p) { return Math.floor(cents * p / 100); });
+    var left = cents - parts.reduce(function (x, y) { return x + y; }, 0);
+    pcts.map(function (p, i) { return i; })
+      .sort(function (i, j) { return (cents * pcts[j] % 100) - (cents * pcts[i] % 100) || i - j; })
+      .slice(0, left)
+      .forEach(function (i) { parts[i]++; });
+    return parts;
+  }
+
+  function eur(cents) { return (cents / 100).toFixed(2); }
+
   // Savings split 20/40/30/10 BTC/VUAA/EUNL/IS3N on Degiro.
   function savingsAlloc(s) {
+    var p = split(s, [20, 40, 30, 10]);
     return '<h4>Savings Allocation</h4>' +
-      row('BTC (20%)', (s * 0.20).toFixed(2)) +
-      row('VUAA (40%)', (s * 0.40).toFixed(2)) +
-      row('EUNL (30%)', (s * 0.30).toFixed(2)) +
-      row('IS3N (10%)', (s * 0.10).toFixed(2));
+      row('BTC (20%)', eur(p[0])) +
+      row('VUAA (40%)', eur(p[1])) +
+      row('EUNL (30%)', eur(p[2])) +
+      row('IS3N (10%)', eur(p[3]));
   }
 
   function calc() {
-    var a = parseFloat(document.getElementById('amt').value);
+    var a = Math.round(parseFloat(document.getElementById('amt').value) * 100); // cents
     if (isNaN(a) || a <= 0) { alert('Enter a valid amount'); return; }
     var r = '';
 
     if (mode === 1) {
-      var s = emFull ? a * 0.20 : a * 0.15;
-      var em = emFull ? 0 : a * 0.05;
+      var p = split(a, emFull ? [50, 30, 20] : [50, 30, 15, 5]);
       r += '<h4>Income Allocation</h4>' +
-        row('Needs (50%)', (a * 0.50).toFixed(2), true) +
-        row('Wants (30%)', (a * 0.30).toFixed(2), true) +
-        row('Savings (' + (emFull ? '20' : '15') + '%)', s.toFixed(2), true);
+        row('Needs (50%)', eur(p[0]), true) +
+        row('Wants (30%)', eur(p[1]), true) +
+        row('Savings (' + (emFull ? '20' : '15') + '%)', eur(p[2]), true);
       if (!emFull) {
-        r += row('Emergency Fund (5%)', em.toFixed(2), true) +
+        r += row('Emergency Fund (5%)', eur(p[3]), true) +
           '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
       } else {
         r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
       }
-      r += savingsAlloc(s);
+      r += savingsAlloc(p[2]);
 
     } else if (mode === 2) {
-      var needs = a * 0.30, wants = a * 0.20;
-      var s2 = emFull ? a * 0.50 : a * 0.45;
-      var em = emFull ? 0 : a * 0.05;
+      var p = split(a, emFull ? [30, 20, 50] : [30, 20, 45, 5]);
       r += '<h4>Lump Sum Allocation</h4>' +
-        row('Needs (30%)', needs.toFixed(2), true) +
-        row('Wants (20%)', wants.toFixed(2), true) +
-        row('Savings (' + (emFull ? '50' : '45') + '%)', s2.toFixed(2), true);
+        row('Needs (30%)', eur(p[0]), true) +
+        row('Wants (20%)', eur(p[1]), true) +
+        row('Savings (' + (emFull ? '50' : '45') + '%)', eur(p[2]), true);
       if (!emFull) {
-        r += row('Emergency Fund (5%)', em.toFixed(2), true) +
+        r += row('Emergency Fund (5%)', eur(p[3]), true) +
           '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
       } else {
         r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
       }
-      r += savingsAlloc(s2);
+      r += savingsAlloc(p[2]);
 
     } else if (mode === 4) {
       r += savingsAlloc(a);
