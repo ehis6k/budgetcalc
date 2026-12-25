@@ -1,57 +1,123 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
-  <title>Gabriel's Budget Calculator</title>
+  <title>Gabriel’s Budget Calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Splits income or a lump sum into needs, wants, savings and an emergency fund.">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; background: #f5f7fa; margin: 0; }
-    .box { max-width: 370px; margin: 30px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0001; padding: 18px; }
-    h2 { text-align: center; margin: 0 0 18px 0; font-size: 1.3em; }
-    .btn { display: block; width: 100%; margin: 8px 0; padding: 11px; border: none; border-radius: 5px; background: #3498db; color: #fff; font-size: 1em; cursor: pointer; box-sizing: border-box; }
-    .btn:hover { background: #2980b9; }
-    .btn.back { background: #aaa; }
-    .btn.back:hover { background: #888; }
-    .prompt-label { text-align: center; margin: 4px 0 14px; color: #555; font-size: 0.95em; font-weight: bold; }
-    .input-row { margin: 15px 0; }
-    input[type=number] { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 1em; box-sizing: border-box; }
-    .results-body { background: #f8f9fa; border-radius: 5px; padding: 13px; font-size: 0.98em; margin-bottom: 10px; }
-    .results-body h4 { margin: 10px 0 6px 0; font-size: 1em; }
-    .item { display: flex; justify-content: space-between; margin-bottom: 5px; }
-    .sub-item { display: flex; justify-content: space-between; margin-bottom: 4px; padding-left: 14px; font-size: 0.93em; color: #444; }
-    .hl { font-weight: bold; color: #e74c3c; }
-    .note { font-size: 0.85em; color: #888; font-style: italic; margin-top: 6px; }
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (deal 3/3, seed personal-budget-calculator-tool-2682·5751ec3d·2026-12-25·r0) · redesign: full
+ * nav: kept (none) · signature: the split printed as a paper statement, each line underscored by its share · states: menu, fund question, amount, result
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V5 · weakest: S, a plain list of amounts fits any calculator; each line now carries its own share of the money */
+/* Hallmark · dismissed F4 · .btn.card is the quiet paper choice; .btn.ink is the only filled primary, on the amount screen */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
+  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(54% 0.165 29); --color-focus: oklch(54% 0.17 30);
+  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
+  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+  --tex-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shade: 32% 0.03 50; --lit: 100% 0.005 80; --deep: 7% 0.01 40;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
+  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
+  --tracking-display: -0.03em; --display-weight: 600;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+body { min-height: 100dvh; background-color: var(--color-desk); background-image: radial-gradient(90% 120% at 0% 30%, var(--color-cotton), transparent 62%), var(--tex-desk); }
+.box { width: 100%; max-width: 28rem; margin-inline: auto; padding: var(--space-xl) var(--space-md) calc(var(--space-xl) + env(safe-area-inset-bottom)); }
+h1 { margin-bottom: var(--space-lg); font-size: var(--text-3xl); }
+.btn { display: block; width: 100%; min-height: 48px; margin-top: var(--space-sm); padding: var(--space-sm) var(--space-lg); border: 0; border-radius: var(--radius-stock); font-weight: 500; cursor: pointer; touch-action: manipulation; transition: transform var(--dur-micro) var(--ease-out); }
+.btn.card { min-height: 64px; background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock); font-size: var(--text-lg); text-align: left; }
+.btn.ink { background-color: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+.btn.back { background-color: transparent; color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-accent-2); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); } .btn.card:hover { box-shadow: var(--edge-stock), var(--cast-stock-lift); } }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.prompt-label { margin-bottom: var(--space-md); font-size: var(--text-lg); font-weight: 600; line-height: 1.35; }
+.prompt-label span { color: var(--color-muted); font-size: var(--text-md); font-weight: 400; }
+.input-row label { display: block; margin-bottom: var(--space-xs); font-weight: 500; }
+input[type=number] { width: 100%; min-height: 64px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); outline: 2px solid transparent; outline-offset: -3px; background-color: var(--color-cotton); color: var(--color-print); font-family: var(--font-outlier); font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+input[type=number]:focus-visible { outline-color: var(--color-focus); }
+input[type=number]:disabled { opacity: 0.55; cursor: not-allowed; }
+.results-body { padding: var(--space-lg); border-radius: var(--radius-stock); background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock-lift); }
+.results-body h2 { margin: var(--space-lg) 0 var(--space-xs); }
+.fig { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total, .item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--space-md); }
+.total { padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-print); font-weight: 600; }
+.total .fig { font-size: var(--text-2xl); font-weight: 400; letter-spacing: -0.03em; }
+.item { padding-top: var(--space-xs); }
+.item.hl { font-weight: 600; }
+.item::after { content: ""; flex: 0 0 100%; height: 4px; margin-top: var(--space-2xs); background: linear-gradient(to right, var(--color-print) var(--share), var(--color-paper-3) var(--share)); }
+.item:not(.hl)::after { height: 2px; }
+.note { margin-top: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+@media (min-width: 40rem) { .box { padding-top: var(--space-3xl); } }
   </style>
 </head>
 <body>
-<div class="box">
-  <h2>Gabriel's Budget Calculator</h2>
+<main class="box">
+  <h1>Gabriel’s Budget Calculator</h1>
 
   <div id="s-menu">
-    <button class="btn" onclick="pickMode(1)">Gabriel's Income</button>
-    <button class="btn" onclick="pickMode(2)">Gabriel's Lump Sum</button>
-    <button class="btn" onclick="pickSavingsOnly()">Just Savings</button>
+    <button type="button" class="btn card" onclick="pickMode(1)">Gabriel’s Income</button>
+    <button type="button" class="btn card" onclick="pickMode(2)">Gabriel’s Lump Sum</button>
+    <button type="button" class="btn card" onclick="pickSavingsOnly()">Just Savings</button>
   </div>
 
   <div id="s-em" style="display: none;">
-    <p class="prompt-label">Is the emergency fund full?<br><span style="font-weight:normal;font-size:0.9em;color:#888">(goal ~€6,000)</span></p>
-    <button class="btn" onclick="pickEm(true)">Yes — fund is full</button>
-    <button class="btn" onclick="pickEm(false)">No — still building</button>
-    <button class="btn back" onclick="goTo('s-menu')">Back</button>
+    <p class="prompt-label">Is the emergency fund full?<br><span>(goal ~€6,000)</span></p>
+    <button type="button" class="btn card" onclick="pickEm(true)">Yes, fund is full</button>
+    <button type="button" class="btn card" onclick="pickEm(false)">No, still building</button>
+    <button type="button" class="btn back" onclick="goTo('s-menu')">Back</button>
   </div>
 
   <div id="s-input" style="display: none;">
     <div class="input-row">
-      <input type="number" id="amt" min="0" step="0.01" placeholder="Enter amount (€)" onkeydown="if (event.key === 'Enter') calc()">
+      <label for="amt">Enter amount (€)</label>
+      <input type="number" id="amt" name="amount" min="0" step="0.01" inputmode="decimal" autocomplete="off" onkeydown="if (event.key === 'Enter') calc()">
     </div>
-    <button class="btn" onclick="calc()">Calculate</button>
-    <button class="btn back" onclick="backFromInput()">Back</button>
+    <button type="button" class="btn ink" onclick="calc()">Calculate</button>
+    <button type="button" class="btn back" onclick="backFromInput()">Back</button>
   </div>
 
   <div id="s-results" style="display: none;">
-    <div id="results-body" class="results-body"></div>
-    <button class="btn back" onclick="goTo('s-menu')">Back to menu</button>
+    <div id="results-body" class="results-body" aria-live="polite"></div>
+    <button type="button" class="btn back" onclick="goTo('s-menu')">Back to menu</button>
   </div>
 
-</div>
+</main>
 <script>
   var mode = 0;
   var emFull = false;
@@ -88,7 +154,8 @@
   }
 
   function row(label, val, hl) {
-    return '<div class="item"><span>' + label + '</span><span' + (hl ? ' class="hl"' : '') + '>' + val + ' \u20ac</span></div>';
+    var share = label.match(/\((\d+)%\)/)[1];
+    return '<div class="item' + (hl ? ' hl' : '') + '" style="--share:' + share + '%"><span>' + label + '</span><span class="fig">' + val + ' \u20ac</span></div>';
   }
 
   // Split whole cents by percentages; leftover cents go to the largest
@@ -108,7 +175,7 @@
   // Savings split 20/40/30/10 BTC/VUAA/EUNL/IS3N on Degiro.
   function savingsAlloc(s) {
     var p = split(s, [20, 40, 30, 10]);
-    return '<h4>Savings Allocation</h4>' +
+    return '<h2>Savings Allocation</h2>' +
       row('BTC (20%)', eur(p[0])) +
       row('VUAA (40%)', eur(p[1])) +
       row('EUNL (30%)', eur(p[2])) +
@@ -122,29 +189,29 @@
 
     if (mode === 1) {
       var p = split(a, emFull ? [50, 30, 20] : [50, 30, 15, 5]);
-      r += '<h4>Income Allocation</h4>' +
+      r += '<h2>Income Allocation</h2>' +
         row('Needs (50%)', eur(p[0]), true) +
         row('Wants (30%)', eur(p[1]), true) +
         row('Savings (' + (emFull ? '20' : '15') + '%)', eur(p[2]), true);
       if (!emFull) {
         r += row('Emergency Fund (5%)', eur(p[3]), true) +
-          '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
+          '<div class="note">Stop contributions once ~\u20ac6,000 is reached, then redirect to savings</div>';
       } else {
-        r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
+        r += '<div class="note">Emergency fund full: extra 5% redirected to savings</div>';
       }
       r += savingsAlloc(p[2]);
 
     } else if (mode === 2) {
       var p = split(a, emFull ? [30, 20, 50] : [30, 20, 45, 5]);
-      r += '<h4>Lump Sum Allocation</h4>' +
+      r += '<h2>Lump Sum Allocation</h2>' +
         row('Needs (30%)', eur(p[0]), true) +
         row('Wants (20%)', eur(p[1]), true) +
         row('Savings (' + (emFull ? '50' : '45') + '%)', eur(p[2]), true);
       if (!emFull) {
         r += row('Emergency Fund (5%)', eur(p[3]), true) +
-          '<div class="note">Stop contributions once ~\u20ac6,000 is reached \u2014 redirect to savings</div>';
+          '<div class="note">Stop contributions once ~\u20ac6,000 is reached, then redirect to savings</div>';
       } else {
-        r += '<div class="note">Emergency fund full \u2014 extra 5% redirected to savings</div>';
+        r += '<div class="note">Emergency fund full: extra 5% redirected to savings</div>';
       }
       r += savingsAlloc(p[2]);
 
@@ -152,6 +219,7 @@
       r += savingsAlloc(a);
     }
 
+    r = '<div class="total"><span>Amount</span><span class="fig">' + eur(a) + ' \u20ac</span></div>' + r;
     document.getElementById('results-body').innerHTML = r;
     goTo('s-results');
   }
